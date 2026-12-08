@@ -1,27 +1,59 @@
-<!DOCTYPE html><html lang="th"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>อบรมลงข้อมูลSD</title>
-<style>html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#f4f6f9;font-family:system-ui,sans-serif}#appFrame{position:fixed;inset:0;width:100%;height:100dvh;border:0;display:block}#notice{position:fixed;z-index:5;left:16px;right:16px;top:16px;background:#fff3cd;color:#664d03;padding:16px;border-radius:8px}#notice[hidden]{display:none}</style></head><body><div id="notice" hidden role="alert"></div><iframe id="appFrame" title="ระบบประเมินสมรรถนะ FC PN" allow="clipboard-read; clipboard-write"></iframe>
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ฝึกอบรมการลงข้อมูลระบบตัวชี้วัดเฉพาะโรค (Specific Disease Indicators)</title>
+<meta name="description" content="ระบบตัวชี้วัดเฉพาะโรคฝ่ายการพยาบาล โรงพยาบาลศิริราช">
+<style>
+  html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#1a3c6e}
+  #loading{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;
+    justify-content:center;gap:14px;background:#1a3c6e;color:#fff;
+    font-family:'Segoe UI',Tahoma,sans-serif;transition:opacity .35s ease;z-index:2}
+  #loading.hide{opacity:0;pointer-events:none}
+  .spinner{width:38px;height:38px;border:4px solid rgba(255,255,255,.25);
+    border-top-color:#fff;border-radius:50%;animation:spin .9s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  #loading p{margin:0;font-size:15px;opacity:.9}
+  iframe{position:absolute;inset:0;width:100%;height:100%;border:0;z-index:1}
+</style>
 <script>
-// Update only this value when the /exec deployment URL changes.
-const GAS_URL='https://script.google.com/macros/s/AKfycbxrkqxkSscPWty6ZFx-6PKHCV_fFYEN6CfEUz9V501AgaRaOG7ouD8zCHVhZ1ibilXt/exec';
-const frame=document.getElementById('appFrame'),notice=document.getElementById('notice');
-const pages=['index','Dashboard','ReportDashboard','CommitteeSetup','EvaluationForm'];
-let user=null;try{user=JSON.parse(sessionStorage.getItem('FC_CURRENT_USER')||'null');}catch{}
-let bridge='',child=null,childOrigin='',timer;
-function persist(){try{if(user)sessionStorage.setItem('FC_CURRENT_USER',JSON.stringify(user));else sessionStorage.removeItem('FC_CURRENT_USER');}catch{}}
-function navigateTo(page){
- if(!pages.includes(page))page='index';bridge=crypto.randomUUID();child=null;childOrigin='';notice.hidden=true;
- const url=new URL(GAS_URL);url.searchParams.set('action','app');url.searchParams.set('page',page);url.searchParams.set('bridge',bridge);url.searchParams.set('wrapperOrigin',location.origin);
- history.replaceState(null,'','#'+page);frame.src=url.toString();clearTimeout(timer);
- timer=setTimeout(()=>{if(!child){notice.textContent='ตรวจ URL /exec และ Deploy ไฟล์ Apps Script รุ่นใหม่ให้ครบ';notice.hidden=false;}},20000);
-}
-function trustedOrigin(origin){try{const u=new URL(origin);return u.protocol==='https:'&&(u.hostname==='script.google.com'||u.hostname.endsWith('.googleusercontent.com'));}catch{return false;}}
-window.addEventListener('message',event=>{
- const d=event.data;if(!trustedOrigin(event.origin)||!d||d.bridge!==bridge)return;
- if(d.type==='READY'){child=event.source;childOrigin=event.origin;clearTimeout(timer);notice.hidden=true;child.postMessage({type:'STATE',bridge,user},childOrigin);return;}
- if(event.source!==child||event.origin!==childOrigin)return;
- if(d.type==='SET_USER'&&d.user&&typeof d.user.username==='string'){user=d.user;persist();child.postMessage({type:'USER_SAVED',bridge},childOrigin);}
- else if(d.type==='NAVIGATE'&&pages.includes(d.page))navigateTo(d.page);
- else if(d.type==='LOGOUT'){user=null;persist();navigateTo('index');}
-});
-navigateTo(user?(pages.includes(location.hash.slice(1))&&location.hash.slice(1)!=='index'?location.hash.slice(1):'Dashboard'):'index');
-</script></body></html>
+  // ยืนยันให้หน้าระบบ (Apps Script) ว่าถูกเปิดผ่านหน้านี้ — ต้องอยู่ก่อน <iframe>
+  window.addEventListener('message', function (e) {
+    if (!/^https:\/\/[a-z0-9-]+-script\.googleusercontent\.com$/i.test(e.origin)) return;
+    if (e.data && e.data.type === 'sdi-hello' && e.source) {
+      e.source.postMessage({ type: 'sdi-ok' }, e.origin);
+    }
+  });
+</script>
+</head>
+<body>
+  <div id="loading" role="status" aria-live="polite">
+    <div class="spinner"></div>
+    <p>กำลังโหลดระบบตัวชี้วัดเฉพาะโรค...</p>
+  </div>
+
+  <script>
+    (function () {
+      // URL deployment ปัจจุบันของ Google Apps Script
+      var p = [
+      '==wYlhXZvQHWslmYpFjWoZFS',
+      'DpHOEV3b3c0ThJVYnFUMwUjV',
+      '5oXVFZ2Q24URZZkZfZ1QItEU',
+      '20CeGplN5R3VQN2cTtGextmc',
+      '4J2Y5Z2SB9ycvM3byNWYt9Sb',
+      'vNmLlx2Zv92ZuQHcpJ3Yz9yL',
+      '6MHc0RHa'
+      ];
+      var f = document.createElement('iframe');
+      f.id = 'sdi-app';
+      f.title = 'ระบบตัวชี้วัดเฉพาะโรค';
+      f.referrerPolicy = 'strict-origin-when-cross-origin';
+      f.allow = 'clipboard-write';
+      f.onload = function () { document.getElementById('loading').classList.add('hide'); };
+      f.src = atob(p.join('').split('').reverse().join(''));
+      document.body.appendChild(f);
+    })();
+  </script>
+</body>
+</html>
